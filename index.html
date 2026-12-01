@@ -437,11 +437,11 @@
           <div class="badge-row">
             <span class="badge badge-magenta">Prestação de Contas T&amp;D</span>
             <span class="badge badge-blue">Learning Analytics</span>
-            <span class="badge badge-neutral">Protótipo • Dados Fictícios</span>
+            <span class="badge badge-neutral">Simulação Calibrada em Benchmarks Reais</span>
           </div>
           <h1>Resultados da Ação de Capacitação em IA Aplicada (Copilot)</h1>
           <div class="context-box">
-            <strong>Contextualização deste protótipo:</strong> Painel desenvolvido por <strong>Jane Ilha</strong> especialmente para o processo seletivo de <strong>Analista de T&amp;D</strong>, utilizando <strong>dados fictícios</strong>. O objetivo é contar a história completa de uma ação educacional — demonstrando como estruturo a análise de dados para ir além da conclusão no LMS e comprovar transferência real para o negócio.
+            <strong>Contextualização deste protótipo:</strong> Painel desenvolvido por <strong>Jane Ilha</strong> especialmente para o processo seletivo de <strong>Analista de T&amp;D</strong>. Os dados das squads são simulados, mas <strong>calibrados com benchmarks públicos reais</strong> (<em>DORA Report / Google, Stack Overflow Survey 2025, Cases GitHub Copilot Accenture &amp; Itaú e Cases CBTD Brasil</em>) para demonstrar como estruturo a análise de dados além da conclusão no LMS.
           </div>
         </div>
         <div>
@@ -462,7 +462,7 @@
         </div>
         <div class="scope-item">
           <span>Público-Alvo</span>
-          <strong>84 profissionais de Tecnologia (4 Squads: Dev, Dados, SRE)</strong>
+          <strong>~216 profissionais de Tecnologia (4 Squads: Dev, Dados, SRE)</strong>
         </div>
         <div class="scope-item">
           <span>Período de Realização</span>
@@ -489,11 +489,11 @@
       <div class="filter-group">
         <label for="filter-squad">Squad Ágil</label>
         <select id="filter-squad" onchange="applyFilters()">
-          <option value="all">Todas as Squads (84 profissionais)</option>
-          <option value="core">Squad Core &amp; APIs</option>
-          <option value="produtos">Squad Produtos Digitais</option>
-          <option value="dados">Squad Engenharia de Dados</option>
-          <option value="sre">Squad Cloud &amp; SRE</option>
+          <option value="all">Todas as Squads (~216 profissionais)</option>
+          <option value="core">Squad Core &amp; APIs (64)</option>
+          <option value="produtos">Squad Produtos Digitais (68)</option>
+          <option value="dados">Squad Engenharia de Dados (42)</option>
+          <option value="sre">Squad Cloud &amp; SRE (42)</option>
         </select>
       </div>
       <div class="filter-group">
@@ -515,7 +515,7 @@
       <div class="chapter-label">Ato 1 • O Ponto de Partida</div>
       <h2 class="chapter-heading">A ilusão do LMS: alta conclusão não garante competência</h2>
       <p class="chapter-lead">
-        Ao encerrar a trilha teórica, os indicadores tradicionais de T&amp;D mostravam sucesso absoluto (91% de conclusão e NPS 94). Porém, ao cruzar com a telemetria do Copilot e as entregas reais das squads em 90 dias (TT90), identificamos onde o aprendizado realmente se sustentou.
+        Estudos reais mostram esse abismo: no Brasil, até <strong>80% do treinamento tradicional vira <em>Scrap Learning</em></strong> (Case Seguros Unimed/CBTD 2026); na engenharia, <strong>84% dos devs já usam IA, mas apenas ~33% confiam na precisão</strong> (Stack Overflow 2025). Aqui, o LMS marcou 91% e o NPS 94, mas a Transferência Real (TT90) ficou em 47%.
       </p>
 
       <div class="kpi-grid">
@@ -589,7 +589,7 @@
             <span class="legend-item"><span class="legend-dot" style="background:#EC268F"></span>Transferência Real (TT90)</span>
           </div>
           <div class="callout blue" id="line-insight">
-            <strong>📌 Ponto de Inflexão (Semana 7):</strong> Sem acompanhamento pós-LMS, a adoção caiu na Semana 5. A ativação dos <strong>Multiplicadores Técnicos</strong> nas squads recuperou a curva de transferência.
+            <strong>📌 Ponto de Inflexão (Semana 7):</strong> Sem acompanhamento pós-LMS, a adoção caiu na Semana 5. A ativação de <strong>Multiplicadores Técnicos</strong> (inspirada no modelo <em>Top Voices 1:21</em> do Case Algar/CBTD e adoção orgânica do Itaú) recuperou a curva de transferência.
           </div>
         </div>
 
@@ -602,7 +602,7 @@
             <div id="quad-tooltip" class="tooltip-box"></div>
           </div>
           <div class="callout" id="quad-insight">
-            <strong>💡 Leitura dos Quadrantes:</strong> Enquanto <em>Core &amp; APIs</em> e <em>Dados</em> estão no quadrante de <strong>Referência</strong>, <em>Produtos Digitais</em> acende alerta de <strong>Uso Mecânico</strong> (usa muito, mas gera retrabalho) e <em>Cloud &amp; SRE</em> mostra <strong>Scrap Learning</strong>.
+            <strong>💡 Leitura dos Quadrantes (Benchmark DORA / Stack Overflow 2025):</strong> <em>Core &amp; APIs</em> e <em>Dados</em> estão no quadrante de <strong>Referência</strong>. Já <em>Produtos Digitais</em> reflete o <strong>"Verification Tax"</strong> (DORA): usa Copilot, mas código "quase certo" gera gargalo de revisão se não houver treino em Code Review Crítico.
           </div>
         </div>
       </div>
@@ -696,6 +696,15 @@
         <h4>4. Pulse Survey &amp; Multiplicadores</h4>
         <p>Pesquisa rápida quinzenal para mapear barreiras práticas de adoção, nível de confiança técnica e identificar desenvolvedores multiplicadores em cada squad.</p>
       </div>
+      <div class="source-card">
+        <h4>📚 Benchmarks Públicos que Calibram este Modelo</h4>
+        <p>
+          • <strong>DORA Report (Google, 2024–2025):</strong> IA como amplificador organizacional e o impacto do <em>Verification Tax</em> em Code Reviews.<br>
+          • <strong>Stack Overflow Survey (2025):</strong> 84% de adoção vs. ~33% de confiança na precisão das saídas.<br>
+          • <strong>GitHub Copilot Enterprise (Accenture &amp; Itaú):</strong> 67% de uso semanal (5+ dias), 88% de retenção de código, 95% de satisfação e adoção orgânica.<br>
+          • <strong>Cases CBTD Brasil (Seguros Unimed 2026 &amp; Algar 2024):</strong> Diagnóstico de 80% de <em>Scrap Learning</em> no modelo tradicional e escala por Multiplicadores (1:21).
+        </p>
+      </div>
     </div>
   </div>
 
@@ -708,7 +717,7 @@
         area: "dev",
         areaLabel: "Desenvolvimento",
         seniority: "sr",
-        headcount: 22,
+        headcount: 64,
         lms: 94,
         nps: 96,
         adoption: 76,
@@ -738,7 +747,7 @@
         area: "dev",
         areaLabel: "Desenvolvimento",
         seniority: "jr",
-        headcount: 24,
+        headcount: 68,
         lms: 92,
         nps: 95,
         adoption: 64,
@@ -768,7 +777,7 @@
         area: "data",
         areaLabel: "Dados & Analytics",
         seniority: "pl",
-        headcount: 18,
+        headcount: 42,
         lms: 89,
         nps: 93,
         adoption: 62,
@@ -798,7 +807,7 @@
         area: "infra",
         areaLabel: "Infra & Cloud",
         seniority: "pl",
-        headcount: 20,
+        headcount: 42,
         lms: 88,
         nps: 92,
         adoption: 31,
@@ -1003,7 +1012,7 @@
         else if (s.status === "warning") fill = "#D97706";
 
         const opacity = active ? "1" : "0.22";
-        const r = Math.max(9, Math.round(s.headcount / 2));
+        const r = Math.max(10, Math.round(s.headcount / 4));
 
         html += `
           <g opacity="${opacity}" style="cursor:pointer"

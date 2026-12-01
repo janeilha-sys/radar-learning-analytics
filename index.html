@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar de Competência & Adoção de IA | Learning Analytics T&D</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-accent { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(56,189,248,0.3); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); border: 1px solid rgba(167,139,250,0.3); }
+
+    h1 {
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 760px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      background: #243247;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      border: none;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: linear-gradient(135deg, #0369a1, #4f46e5);
+    }
+
+    /* Filters */
+    .filters {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 24px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .filter-group label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+    }
+
+    .kpi-card.vanity::before { background: var(--amber); }
+    .kpi-card.adoption::before { background: var(--accent); }
+    .kpi-card.transfer::before { background: var(--green); }
+    .kpi-card.network::before { background: var(--purple); }
+
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .kpi-title {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-tag {
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .tag-warn { background: var(--amber-soft); color: var(--amber); }
+    .tag-ok { background: var(--green-soft); color: var(--green); }
+    .tag-info { background: var(--accent-soft); color: var(--accent); }
+    .tag-purple { background: var(--purple-soft); color: var(--purple); }
+
+    .kpi-value {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 6px;
+    }
+
+    .kpi-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Main 2-col layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 920px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    /* Funnel bars */
+    .funnel-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .funnel-item {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .funnel-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .funnel-stage {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .funnel-pct {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .funnel-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Business Impact Grid */
+    .impact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 520px) {
+      .impact-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .impact-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .impact-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .impact-metric {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--green);
+      margin-bottom: 4px;
+    }
+
+    .impact-metric.purple {
+      color: var(--purple);
+    }
+
+    .impact-compare {
+      font-size: 0.77rem;
+      color: var(--muted);
+    }
+
+    .callout {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.83rem;
+      color: #e0f2fe;
+    }
+
+    /* Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+
+    tr:hover td {
+      background: rgba(30, 41, 59, 0.45);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .pill-red { background: var(--red-soft); color: #fca5a5; }
+    .pill-amber { background: var(--amber-soft); color: #fcd34d; }
+    .pill-green { background: var(--green-soft); color: #6ee7b7; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+
+    .source-card {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .source-card h4 {
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+
+    .source-card p {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+    }
+
+    footer {
+      margin-top: 28px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <div class="badge-row">
+          <span class="badge badge-accent">Learning Analytics 4ª Geração</span>
+          <span class="badge badge-amber">Simulação com Dados Fictícios</span>
+          <span class="badge badge-purple">Case T&amp;D • Times de Tecnologia</span>
+        </div>
+        <h1>Radar de Competência &amp; Adoção de IA: Do Moodle à Produção</h1>
+        <p class="subtitle">
+          Protótipo analítico demonstrando por que <strong>conclusão de curso não é competência</strong> — cruzando dados de LMS (Moodle), telemetria de uso de IA (GitHub Copilot / Claude Code) e indicadores ágeis das squads.
+        </p>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="toggleModal(true)">🔍 Como os dados são coletados?</button>
+      </div>
+    </header>
+
+    <!-- Filtros -->
+    <section class="filters" aria-label="Filtros do Dashboard">
+      <div class="filter-group">
+        <label for="filter-area">Área Técnica</label>
+        <select id="filter-area" onchange="applyFilters()">
+          <option value="all">Todas as Áreas (Visão Geral)</option>
+          <option value="dev">Desenvolvimento de Software</option>
+          <option value="data">Dados &amp; Analytics</option>
+          <option value="infra">Infraestrutura &amp; Cloud</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-squad">Squad Ágil</label>
+        <select id="filter-squad" onchange="applyFilters()">
+          <option value="all">Todas as Squads (84 profissionais)</option>
+          <option value="core">Squad Core &amp; APIs</option>
+          <option value="produtos">Squad Produtos Digitais</option>
+          <option value="dados">Squad Engenharia de Dados</option>
+          <option value="sre">Squad Cloud &amp; SRE</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-seniority">Senioridade</label>
+        <select id="filter-seniority" onchange="applyFilters()">
+          <option value="all">Todos os Níveis</option>
+          <option value="jr">Júnior</option>
+          <option value="pl">Pleno</option>
+          <option value="sr">Sênior / Tech Lead</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <button class="btn" style="width:100%" onclick="resetFilters()">↺ Resetar Filtros</button>
+      </div>
+    </section>
+
+    <!-- Bloco 1: KPIs -->
+    <section class="kpi-grid" aria-label="Indicadores Principais">
+      <div class="kpi-card vanity">
+        <div class="kpi-header">
+          <span class="kpi-title">Conclusão no Moodle (LMS)</span>
+          <span class="kpi-tag tag-warn">Métrica de Input</span>
+        </div>
+        <div class="kpi-value" id="kpi-lms">91%</div>
+        <div class="kpi-desc" id="kpi-lms-desc">Alta adesão formal às trilhas, mas isolada não comprova transferência.</div>
+      </div>
+
+      <div class="kpi-card adoption">
+        <div class="kpi-header">
+          <span class="kpi-title">Adoção Ativa de IA no Fluxo</span>
+          <span class="kpi-tag tag-info">Copilot / Claude Code</span>
+        </div>
+        <div class="kpi-value" id="kpi-adoption">54%</div>
+        <div class="kpi-desc" id="kpi-adoption-desc">Profissionais usando assistentes de código ≥ 3 dias/semana na sprint.</div>
+      </div>
+
+      <div class="kpi-card transfer">
+        <div class="kpi-header">
+          <span class="kpi-title">Transferência Real (TT90)</span>
+          <span class="kpi-tag tag-ok">Competência Aplicada</span>
+        </div>
+        <div class="kpi-value" id="kpi-transfer">47%</div>
+        <div class="kpi-desc" id="kpi-transfer-desc">Entregas/PRs com apoio validado de IA sem aumento de retrabalho.</div>
+      </div>
+
+      <div class="kpi-card network">
+        <div class="kpi-header">
+          <span class="kpi-title">Nós Multiplicadores na Rede</span>
+          <span class="kpi-tag tag-purple">Escala Fractal</span>
+        </div>
+        <div class="kpi-value" id="kpi-network">1 : 14</div>
+        <div class="kpi-desc" id="kpi-network-desc">Proporção de Devs/Leads atuando como facilitadores locais nas squads.</div>
+      </div>
+    </section>
+
+    <!-- Bloco 2 e Bloco 3 -->
+    <section class="grid-2">
+      <!-- Funil -->
+      <div class="card">
+        <div class="card-title">📉 Funil de Competência: Onde a Aprendizagem "Vaza"?</div>
+        <div class="card-subtitle">Comparativo entre conclusão formal no LMS e competência efetiva em produção (4 estágios).</div>
+        <div class="funnel-list" id="funnel-container"></div>
+      </div>
+
+      <!-- Impacto no Negócio -->
+      <div class="card">
+        <div class="card-title">🚀 Impacto nos Produtos &amp; Operação (Antes vs. Depois)</div>
+        <div class="card-subtitle">Comparação entre squads com alta adoção assistida por IA vs. baseline anterior.</div>
+        <div class="impact-grid">
+          <div class="impact-box">
+            <div class="impact-label">Cycle Time de Entrega</div>
+            <div class="impact-metric" id="imp-cycle">-22%</div>
+            <div class="impact-compare" id="imp-cycle-sub">De 9,4 dias para 7,3 dias por feature</div>
+          </div>
+          <div class="impact-box">
+            <div class="impact-label">Ramp-up (Onboarding Técnico)</div>
+            <div class="impact-metric" id="imp-ramp">-38%</div>
+            <div class="impact-compare" id="imp-ramp-sub">De 45 dias para 28 dias até 1º PR crítico</div>
+          </div>
+          <div class="impact-box">
+            <div class="impact-label">Retrabalho / Bugs Pós-Deploy</div>
+            <div class="impact-metric" id="imp-bugs">-18%</div>
+            <div class="impact-compare" id="imp-bugs-sub">Queda puxada por squads com revisão crítica</div>
+          </div>
+          <div class="impact-box">
+            <div class="impact-label">KPI Silencioso: Segurança Psicológica</div>
+            <div class="impact-metric purple" id="imp-psych">+35%</div>
+            <div class="impact-compare" id="imp-psych-sub">Confiança para testar IA sem medo de punição</div>
+          </div>
+        </div>
+        <div class="callout" id="insight-callout">
+          <strong>💡 Insight de T&amp;D:</strong> A diferença de <strong>37 p.p.</strong> entre conclusão no Moodle (91%) e uso ativo no fluxo (54%) revela <em>Scrap Learning</em>. O gargalo não está na falta de cursos — está na falta de casos práticos no contexto da squad.
+        </div>
+      </div>
+    </section>
+
+    <!-- Bloco 4: Matriz de Ação -->
+    <section class="card">
+      <div class="card-title">🧭 Matriz de Decisão para T&amp;D (Do Dado à Ação nas Squads)</div>
+      <div class="card-subtitle">Diagnóstico automatizado por squad cruzando Moodle, GitHub Copilot/Claude Code e qualidade de entrega.</div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Squad / Área</th>
+              <th>Moodle (LMS)</th>
+              <th>Uso Ativo IA</th>
+              <th>Transferência (TT90)</th>
+              <th>Diagnóstico</th>
+              <th>Ação Recomendada de T&amp;D</th>
+            </tr>
+          </thead>
+          <tbody id="squad-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Protótipo desenvolvido com apoio de IA por <strong>Jane Ilha</strong> • Arquitetura de Learning Analytics (Dados Fictícios para Demonstração em Entrevista).
+    </footer>
+  </div>
+
+  <!-- Modal Arquitetura de Dados -->
+  <div class="modal-backdrop" id="data-modal" onclick="if(event.target === this) toggleModal(false)">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🔌 Arquitetura de Coleta &amp; Cruzamento de Métricas</h3>
+        <button class="modal-close" onclick="toggleModal(false)">&times;</button>
+      </div>
+      <p style="font-size:0.88rem; color:#cbd5e1; margin-bottom:16px;">
+        Para responder à pergunta <em>"como T&amp;D sabe se o dev realmente usou Copilot ou Claude Code?"</em>, o painel cruza <strong>4 fontes agregadas por squad</strong> (respeitando privacidade e LGPD — sem microgerenciamento individual):
+      </p>
+      <div class="source-card">
+        <h4>1. Moodle / LMS (Eventos xAPI / Relatórios)</h4>
+        <p>Mede apenas o <strong>input inicial</strong>: matrícula, conclusão de módulos, notas em quizzes conceituais e entrega de laboratórios sandbox.</p>
+      </div>
+      <div class="source-card">
+        <h4>2. Telemetria Agregada de Ferramentas de IA (GitHub Copilot Metrics API / Claude Enterprise)</h4>
+        <p>Via API corporativa (em parceria com Engenharia/TI), capturamos métricas agregadas por time/organização: <strong>usuários ativos diários/semanais (DAU/WAU)</strong>, taxa de aceitação de sugestões e linguagens mais atendidas — sem expor código proprietário.</p>
+      </div>
+      <div class="source-card">
+        <h4>3. Métricas de Fluxo Ágil (GitHub / Jira / DORA Metrics)</h4>
+        <p>Cruzamos a janela pré e pós-capacitação por squad: <strong>Cycle Time</strong>, tempo de Code Review, frequência de deploy e taxa de retrabalho/bugs para verificar se a adoção de IA acelerou entregas com qualidade.</p>
+      </div>
+      <div class="source-card">
+        <h4>4. Rituais de Escuta &amp; Pulse Survey (KPI Silencioso)</h4>
+        <p>Micro-pesquisa quinzenal (2 perguntas) medindo confiança no uso de IA, principais bloqueios (ex.: falta de contexto no prompt ou medo de erro) e identificação de <strong>Multiplicadores Técnicos</strong>.</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const dataset = [
+      {
+        id: "core",
+        squad: "Squad Core & APIs",
+        area: "dev",
+        areaLabel: "Desenvolvimento",
+        seniority: "sr",
+        headcount: 22,
+        lms: 94,
+        sandbox: 82,
+        adoption: 76,
+        transfer: 71,
+        product: 58,
+        networkRatio: "1 : 7",
+        cycleDrop: "-29%",
+        cycleSub: "De 8,5d para 6,0d por feature",
+        rampDrop: "-42%",
+        rampSub: "De 42d para 24d até 1º PR crítico",
+        bugsDrop: "-24%",
+        bugsSub: "Revisão assistida + testes unitários",
+        psychGain: "+44%",
+        psychSub: "Cultura forte de pair programming com IA",
+        status: "reference",
+        statusLabel: "Referência Multiplicadora",
+        action: "Formar 3 Tech Leads como Multiplicadores Internos (Nós da Rede) para apadrinhar outras squads."
+      },
+      {
+        id: "produtos",
+        squad: "Squad Produtos Digitais",
+        area: "dev",
+        areaLabel: "Desenvolvimento",
+        seniority: "jr",
+        headcount: 24,
+        lms: 92,
+        sandbox: 68,
+        adoption: 58,
+        transfer: 39,
+        product: 28,
+        networkRatio: "1 : 12",
+        cycleDrop: "-16%",
+        cycleSub: "De 10,2d para 8,6d por feature",
+        rampDrop: "-31%",
+        rampSub: "De 48d para 33d até 1º PR crítico",
+        bugsDrop: "-8%",
+        bugsSub: "Oscilação em PRs gerados sem revisão",
+        psychGain: "+28%",
+        psychSub: "Receio de quebrar arquitetura legada",
+        status: "warning",
+        statusLabel: "Uso Mecânico (Risco)",
+        action: "Oficina prática de Code Review Crítico com Claude Code/Copilot e checklist de segurança antes do merge."
+      },
+      {
+        id: "dados",
+        squad: "Squad Engenharia de Dados",
+        area: "data",
+        areaLabel: "Dados & Analytics",
+        seniority: "pl",
+        headcount: 18,
+        lms: 89,
+        sandbox: 75,
+        adoption: 62,
+        transfer: 54,
+        product: 46,
+        networkRatio: "1 : 9",
+        cycleDrop: "-24%",
+        cycleSub: "De 9,0d para 6,8d em pipelines",
+        rampDrop: "-39%",
+        rampSub: "De 44d para 27d no onboarding",
+        bugsDrop: "-21%",
+        bugsSub: "Menos falhas em queries e DAGs",
+        psychGain: "+38%",
+        psychSub: "Alta abertura para experimentação",
+        status: "ok",
+        statusLabel: "Boa Evolução",
+        action: "Criar repositório interno de prompts validados para SQL, PySpark e documentação automática."
+      },
+      {
+        id: "sre",
+        squad: "Squad Cloud & SRE",
+        area: "infra",
+        areaLabel: "Infra & Cloud",
+        seniority: "pl",
+        headcount: 20,
+        lms: 88,
+        sandbox: 48,
+        adoption: 31,
+        transfer: 24,
+        product: 18,
+        networkRatio: "1 : 20",
+        cycleDrop: "-9%",
+        cycleSub: "De 9,8d para 8,9d em automações",
+        rampDrop: "-18%",
+        rampSub: "De 46d para 38d no onboarding",
+        bugsDrop: "-5%",
+        bugsSub: "Baixa adesão a IaC assistido",
+        psychGain: "+19%",
+        psychSub: "Medo de incidentes em produção",
+        status: "critical",
+        statusLabel: "Gap Crítico de Transferência",
+        action: "Substituir curso genérico no Moodle por Sandbox de Terraform/K8s com casos reais de incidentes da SysManager."
+      }
+    ];
+
+    function avg(arr, key) {
+      return Math.round(arr.reduce((acc, item) => acc + item[key], 0) / arr.length);
+    }
+
+    function applyFilters() {
+      const area = document.getElementById("filter-area").value;
+      const squad = document.getElementById("filter-squad").value;
+      const sen = document.getElementById("filter-seniority").value;
+
+      let filtered = dataset.filter(d => {
+        if (area !== "all" && d.area !== area) return false;
+        if (squad !== "all" && d.id !== squad) return false;
+        if (sen !== "all" && d.seniority !== sen) return false;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        filtered = dataset;
+      }
+
+      const lms = avg(filtered, "lms");
+      const sandbox = avg(filtered, "sandbox");
+      const adoption = avg(filtered, "adoption");
+      const transfer = avg(filtered, "transfer");
+      const product = avg(filtered, "product");
+
+      document.getElementById("kpi-lms").textContent = lms + "%";
+      document.getElementById("kpi-adoption").textContent = adoption + "%";
+      document.getElementById("kpi-transfer").textContent = transfer + "%";
+      document.getElementById("kpi-network").textContent = filtered.length === 1 ? filtered[0].networkRatio : "1 : 12";
+
+      if (filtered.length === 1) {
+        const s = filtered[0];
+        document.getElementById("imp-cycle").textContent = s.cycleDrop;
+        document.getElementById("imp-cycle-sub").textContent = s.cycleSub;
+        document.getElementById("imp-ramp").textContent = s.rampDrop;
+        document.getElementById("imp-ramp-sub").textContent = s.rampSub;
+        document.getElementById("imp-bugs").textContent = s.bugsDrop;
+        document.getElementById("imp-bugs-sub").textContent = s.bugsSub;
+        document.getElementById("imp-psych").textContent = s.psychGain;
+        document.getElementById("imp-psych-sub").textContent = s.psychSub;
+      } else {
+        document.getElementById("imp-cycle").textContent = "-22%";
+        document.getElementById("imp-cycle-sub").textContent = "De 9,4 dias para 7,3 dias por feature";
+        document.getElementById("imp-ramp").textContent = "-38%";
+        document.getElementById("imp-ramp-sub").textContent = "De 45 dias para 28 dias até 1º PR crítico";
+        document.getElementById("imp-bugs").textContent = "-18%";
+        document.getElementById("imp-bugs-sub").textContent = "Queda puxada por squads com revisão crítica";
+        document.getElementById("imp-psych").textContent = "+35%";
+        document.getElementById("imp-psych-sub").textContent = "Confiança para testar IA sem medo de punição";
+      }
+
+      const gap = lms - adoption;
+      document.getElementById("insight-callout").innerHTML =
+        `<strong>💡 Insight de T&amp;D:</strong> A diferença de <strong>${gap} p.p.</strong> entre conclusão no Moodle (${lms}%) e adoção ativa no fluxo (${adoption}%) indica potencial <em>Scrap Learning</em>. O foco deve migrar de "empurrar mais cursos" para <strong>aplicação assistida na squad</strong>.`;
+
+      renderFunnel([
+        {
+          stage: "1. Exposição Formal (Moodle / LMS)",
+          pct: lms,
+          color: "#f59e0b",
+          note: "Completaram vídeos e quizzes teóricos na plataforma."
+        },
+        {
+          stage: "2. Prática Assistida (Sandbox / Lab Técnico)",
+          pct: sandbox,
+          color: "#38bdf8",
+          note: "Resolveram desafios técnicos simulados com uso de IA."
+        },
+        {
+          stage: "3. Adoção no Fluxo da Squad (Copilot / Claude Code)",
+          pct: adoption,
+          color: "#6366f1",
+          note: "Uso recorrente (≥ 3 dias/semana) integrado à rotina da sprint."
+        },
+        {
+          stage: "4. Competência & Impacto no Produto (TT90)",
+          pct: product,
+          color: "#10b981",
+          note: "Redução comprovada de Cycle Time e retrabalho em entregas reais."
+        }
+      ]);
+
+      renderTable(filtered);
+    }
+
+    function renderFunnel(items) {
+      const container = document.getElementById("funnel-container");
+      container.innerHTML = items.map(item => `
+        <div class="funnel-item">
+          <div class="funnel-top">
+            <span class="funnel-stage">${item.stage}</span>
+            <span class="funnel-pct" style="color:${item.color}">${item.pct}%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${item.pct}%; background:${item.color};"></div>
+          </div>
+          <div class="funnel-note">${item.note}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderTable(rows) {
+      const tbody = document.getElementById("squad-table-body");
+      tbody.innerHTML = rows.map(r => {
+        let pillClass = "pill-green";
+        if (r.status === "critical") pillClass = "pill-red";
+        else if (r.status === "warning") pillClass = "pill-amber";
+
+        return `
+          <tr>
+            <td><strong>${r.squad}</strong><br><span style="color:var(--muted); font-size:0.78rem">${r.areaLabel} • ${r.headcount} pessoas</span></td>
+            <td>${r.lms}%</td>
+            <td><strong>${r.adoption}%</strong></td>
+            <td>${r.transfer}%</td>
+            <td><span class="pill ${pillClass}">${r.statusLabel}</span></td>
+            <td>${r.action}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function resetFilters() {
+      document.getElementById("filter-area").value = "all";
+      document.getElementById("filter-squad").value = "all";
+      document.getElementById("filter-seniority").value = "all";
+      applyFilters();
+    }
+
+    function toggleModal(show) {
+      const el = document.getElementById("data-modal");
+      if (show) el.classList.add("open");
+      else el.classList.remove("open");
+    }
+
+    applyFilters();
+  </script>
+</body>
+</html>
